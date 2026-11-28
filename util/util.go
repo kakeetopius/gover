@@ -1,4 +1,3 @@
-// Package util contains some utility functions for gover.
 package util
 
 import (

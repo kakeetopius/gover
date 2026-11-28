@@ -80,7 +80,7 @@ func runSwitch(cmd *cobra.Command, args []string) error {
 		First()
 
 	if release == nil {
-		return fmt.Errorf("Could not find go version %v for %v/%v", wantedVersionNum, goos, goarch)
+		return fmt.Errorf("could not find go version %v for %v/%v", wantedVersionNum, goos, goarch)
 	}
 
 	releaseArchive := release.
@@ -89,7 +89,7 @@ func runSwitch(cmd *cobra.Command, args []string) error {
 		Filter(releases.FilterFileKind("archive")).
 		FirstFile()
 	if releaseArchive == nil {
-		return fmt.Errorf("Could not find go version %v for %v/%v", wantedVersionNum, goos, goarch)
+		return fmt.Errorf("could not find go version %v for %v/%v", wantedVersionNum, goos, goarch)
 	}
 
 	fmt.Printf("go version %v found online\n", wantedVersionNum)

@@ -183,7 +183,7 @@ func (f *GoReleaseFile) VersionNum() string {
 
 func (f *GoReleaseFile) Save(dstDir string) error {
 	if f.downloadedFile == nil {
-		return fmt.Errorf("Release file not yet downloaded")
+		return fmt.Errorf("release file not yet downloaded")
 	}
 
 	if dstDir == "" {
@@ -212,7 +212,7 @@ func (e ErrChecksumMismatch) Error() string {
 
 func (f *GoReleaseFile) VerifyChecksum() error {
 	if f.downloadedFile == nil {
-		return fmt.Errorf("Release file not yet downloaded")
+		return fmt.Errorf("release file not yet downloaded")
 	}
 	if f.SHA256 == "" {
 		return nil
@@ -239,10 +239,10 @@ func (f *GoReleaseFile) ExtractTo(dstDir string) error {
 		return fmt.Errorf("the file '%v' is not an archive", f.Filename)
 	}
 	if f.downloadedFile == nil {
-		return fmt.Errorf("Release file not yet downloaded")
+		return fmt.Errorf("release file not yet downloaded")
 	}
 	if dstDir == "" {
-		return fmt.Errorf("no destination directory given to extract archive.")
+		return fmt.Errorf("no destination directory given to extract archive")
 	}
 	if filepath.Ext(f.Filename) == ".zip" {
 		return f.extractFromZip(dstDir)
@@ -255,10 +255,6 @@ func (f *GoReleaseFile) ExtractTo(dstDir string) error {
 	defer gzipReader.Close()
 
 	tarReader := tar.NewReader(gzipReader)
-	if err != nil {
-		return err
-	}
-
 	version := f.VersionNum()
 
 	for {

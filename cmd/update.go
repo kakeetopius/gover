@@ -65,6 +65,11 @@ func runUpdate(cmd *cobra.Command, args []string) error {
 		return err
 	}
 
+	if version.Compare(currentVersion, releease.Version) >= 0 {
+		fmt.Println("Already at the latest go version. Nothing to update.")
+		return nil
+	}
+
 	binDir, err := util.GetDefaultBinDirectory()
 	if err != nil {
 		return err
@@ -73,11 +78,6 @@ func runUpdate(cmd *cobra.Command, args []string) error {
 	installDir, err := util.GetInstallDirectory()
 	if err != nil {
 		return err
-	}
-
-	if version.Compare(currentVersion, releease.Version) >= 0 {
-		fmt.Println("Already at the latest go version. Nothing to update.")
-		return nil
 	}
 
 	alreadyInstalled, err := util.CheckIfGoVersionIsInstalled(versionNum)

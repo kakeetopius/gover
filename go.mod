@@ -1,6 +1,6 @@
 module github.com/kakeetopius/gover
 
-go 1.27.2
+go 1.26.0
 
 require (
 	github.com/kakeetopius/net-tools v0.0.0-20260913134155-ced8a6f6467d

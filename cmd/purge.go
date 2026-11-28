@@ -37,7 +37,7 @@ func runPurge(cmd *cobra.Command, args []string) error {
 
 	if len(toPurge) == 0 {
 		if purgeAll {
-			return fmt.Errorf("no go versions found that were installed by gover.")
+			return fmt.Errorf("no go versions found that were installed by gover")
 		}
 		return fmt.Errorf("at least one go version is required")
 	}
