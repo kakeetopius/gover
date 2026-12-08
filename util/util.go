@@ -96,6 +96,8 @@ func GetDefaultBinDirectory() (string, error) {
 
 // CheckIfGoVersionIsInstalled checks if a particular go version is installed within the directory returned by [GetInstallDirectory]
 func CheckIfGoVersionIsInstalled(version string) (bool, error) {
+	version = strings.TrimPrefix(version, "go")
+
 	installDir, err := GetInstallDirectory()
 	if err != nil {
 		return false, err

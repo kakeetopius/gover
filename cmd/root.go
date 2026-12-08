@@ -16,6 +16,7 @@ func Command() *cobra.Command {
 	}
 
 	rootCmd.AddCommand(
+		CheckCommand(),
 		UpdateCommand(),
 		SwitchCommand(),
 		ListCommand(),
