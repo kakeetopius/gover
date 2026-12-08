@@ -1,3 +1,4 @@
+// Package util contains some helper functions for gover.
 package util
 
 import (
@@ -21,10 +22,10 @@ var (
 	ErrCouldNotGetVersion = errors.New("could not get the current go version")
 )
 
-// GetCurrentGoVersion returns the version of first go binary found in the environments' PATH variable in the format go1.20.3
-// It returns [ErrGoNotInstalled] if no go binary is found or [ErrCouldNotGetVersion] if the output from
-// the command 'go version' is not the expected one.
-func GetCurrentGoVersion() (string, error) {
+// CurrentGoVersion returns the version of first go binary found in the environments' PATH variable in the format go1.20.3
+// It returns [ErrGoNotInstalled] if no go binary is found or [ErrCouldNotGetVersion] if there is an error executing the 'go' command
+// or if the output from the command 'go version' is not the expected one.
+func CurrentGoVersion() (string, error) {
 	_, err := exec.LookPath("go")
 	if err != nil {
 		if errors.Is(err, exec.ErrNotFound) {
@@ -56,8 +57,8 @@ func GetCurrentGoVersion() (string, error) {
 	return "", ErrCouldNotGetVersion
 }
 
-// GetInstallDirectory returns the directory to install go versions in.
-func GetInstallDirectory() (string, error) {
+// InstallDirectory returns the directory to install go versions in.
+func InstallDirectory() (string, error) {
 	home, err := os.UserHomeDir()
 	if err != nil {
 		return "", err
@@ -75,8 +76,8 @@ func GetInstallDirectory() (string, error) {
 	}
 }
 
-// GetDefaultBinDirectory returns the directory to symlink the go binary to.
-func GetDefaultBinDirectory() (string, error) {
+// DefaultBinDirectory returns the directory to symlink the go binary to.
+func DefaultBinDirectory() (string, error) {
 	home, err := os.UserHomeDir()
 	if err != nil {
 		return "", err
@@ -94,16 +95,16 @@ func GetDefaultBinDirectory() (string, error) {
 	}
 }
 
-// CheckIfGoVersionIsInstalled checks if a particular go version is installed within the directory returned by [GetInstallDirectory]
-func CheckIfGoVersionIsInstalled(version string) (bool, error) {
+// GoVersionInstalled checks if a particular go version is installed within the directory returned by [InstallDirectory]
+func GoVersionInstalled(version string) (bool, error) {
 	version = strings.TrimPrefix(version, "go")
 
-	installDir, err := GetInstallDirectory()
+	installDir, err := InstallDirectory()
 	if err != nil {
 		return false, err
 	}
 
-	info, err := os.Stat(filepath.Join(installDir, version))
+	_, err = os.Stat(filepath.Join(installDir, version, "bin", binaryName("go")))
 	if err != nil {
 		if errors.Is(err, os.ErrNotExist) {
 			return false, nil
@@ -111,27 +112,23 @@ func CheckIfGoVersionIsInstalled(version string) (bool, error) {
 		return false, err
 	}
 
-	if info.IsDir() {
-		return true, nil
-	}
-
-	return false, nil
+	return true, nil
 }
 
-// SymLinkGoBinary creates a symlink of the go binary from the version's directory within the installation directory returned by [GetInstallDirectory] to the
-// destination directory 'dstDir' or if dst is empty to the bin directory returned by [GetDefaultBinDirectory]
+// SymLinkGoBinary creates a symlink of the go binary from the version's directory within the installation directory returned by [InstallDirectory] to the
+// destination directory 'dstDir' or if dst is empty to the bin directory returned by [DefaultBinDirectory]
 func SymLinkGoBinary(version string, dstDir string) error {
-	installDir, err := GetInstallDirectory()
+	installDir, err := InstallDirectory()
 	if err != nil {
 		return err
 	}
 
-	_, err = CheckIfGoVersionIsInstalled(version)
+	_, err = GoVersionInstalled(version)
 	if err != nil {
 		return err
 	}
 
-	oldPath := filepath.Join(installDir, version, "bin", getBinaryName("go"))
+	oldPath := filepath.Join(installDir, version, "bin", binaryName("go"))
 	info, err := os.Stat(oldPath)
 	if err != nil {
 		if errors.Is(err, os.ErrNotExist) {
@@ -145,9 +142,9 @@ func SymLinkGoBinary(version string, dstDir string) error {
 	}
 
 	if dstDir == "" {
-		binDir, err := GetDefaultBinDirectory()
-		if err != nil {
-			return err
+		binDir, ierr := DefaultBinDirectory()
+		if ierr != nil {
+			return ierr
 		}
 		dstDir = binDir
 	}
@@ -156,7 +153,7 @@ func SymLinkGoBinary(version string, dstDir string) error {
 	if err != nil {
 		return err
 	}
-	newPath := filepath.Join(dstDir, getBinaryName("go"))
+	newPath := filepath.Join(dstDir, binaryName("go"))
 
 	err = os.Remove(newPath)
 	if err != nil && !errors.Is(err, os.ErrNotExist) {
@@ -192,9 +189,9 @@ func setEnv(env []string, key, value string) []string {
 	return append(result, prefix+value)
 }
 
-// GetInstalledVersions returns all versions installed in the directory returned by [GetInstallDirectory]
-func GetInstalledVersions() ([]string, error) {
-	installDir, err := GetInstallDirectory()
+// InstalledVersions returns all versions installed in the directory returned by [InstallDirectory]
+func InstalledVersions() ([]string, error) {
+	installDir, err := InstallDirectory()
 	if err != nil {
 		return nil, err
 	}
@@ -231,9 +228,9 @@ func SortVersions(versions []string) []string {
 	return versions
 }
 
-// DeleteVersionDirectory deletes a go version installed in the directory returned by [GetInstallDirectory]
+// DeleteVersionDirectory deletes a go version installed in the directory returned by [InstallDirectory]
 func DeleteVersionDirectory(version string) error {
-	installDir, err := GetInstallDirectory()
+	installDir, err := InstallDirectory()
 	if err != nil {
 		return err
 	}
@@ -242,7 +239,7 @@ func DeleteVersionDirectory(version string) error {
 	return os.RemoveAll(versionDir)
 }
 
-func getBinaryName(name string) string {
+func binaryName(name string) string {
 	if runtime.GOOS == "windows" {
 		return name + ".exe"
 	}

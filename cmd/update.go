@@ -15,7 +15,7 @@ import (
 func UpdateCommand() *cobra.Command {
 	updateCommand := &cobra.Command{
 		Use:          "update",
-		Short:        "Update or Install to the latest stable go version",
+		Short:        "Update to or Install the latest stable go version",
 		SilenceUsage: true,
 		RunE:         runUpdate,
 	}
@@ -31,7 +31,7 @@ func runUpdate(cmd *cobra.Command, args []string) error {
 		return err
 	}
 
-	fmt.Println("Getting go versions...")
+	fmt.Println("Getting latest go versions...")
 	allReleases, err := releases.Get(context.Background(), false)
 	if err != nil {
 		return err
@@ -42,45 +42,45 @@ func runUpdate(cmd *cobra.Command, args []string) error {
 
 	goos, goarch := util.OsAndArch()
 
-	releease := allReleases.First() // returns the latest version
-	if releease == nil {
+	if len(allReleases) == 0 {
 		return fmt.Errorf("could not get the latest go release for %v/%v", goos, goarch)
 	}
+	latestRelease := allReleases[0]
 
-	releaseFile := releease.
-		Filter(releases.FilterOS(goos)).
-		Filter(releases.FilterArch(goarch)).
-		Filter(releases.FilterFileKind("archive")).
-		FirstFile()
-
-	if releaseFile == nil {
-		return fmt.Errorf("could not get the latest go release for %v/%v", goos, goarch)
-	}
-	versionNum := releaseFile.VersionNum()
-
-	fmt.Printf("latest go version is %v\n", versionNum)
-
-	currentVersion, err := util.GetCurrentGoVersion()
+	currentVersion, err := util.CurrentGoVersion()
 	if err != nil && !errors.Is(err, util.ErrCouldNotGetVersion) && !errors.Is(err, util.ErrGoNotInstalled) {
 		return err
 	}
 
-	if version.Compare(currentVersion, releease.Version) >= 0 {
+	if version.Compare(currentVersion, latestRelease.Version) >= 0 {
 		fmt.Println("Already at the latest go version. Nothing to update.")
 		return nil
 	}
 
-	binDir, err := util.GetDefaultBinDirectory()
+	latestReleaseFiles := latestRelease.
+		Filter(releases.FilterOS(goos)).
+		Filter(releases.FilterArch(goarch)).
+		Filter(releases.FilterFileKind("archive"))
+
+	if len(latestReleaseFiles.Files) == 0 {
+		return fmt.Errorf("could not get the latest go release for %v/%v", goos, goarch)
+	}
+	releaseFile := latestReleaseFiles.Files[0]
+	versionNum := releaseFile.VersionNum()
+
+	fmt.Printf("latest go version is %v\n", versionNum)
+
+	binDir, err := util.DefaultBinDirectory()
 	if err != nil {
 		return err
 	}
 
-	installDir, err := util.GetInstallDirectory()
+	installDir, err := util.InstallDirectory()
 	if err != nil {
 		return err
 	}
 
-	alreadyInstalled, err := util.CheckIfGoVersionIsInstalled(versionNum)
+	alreadyInstalled, err := util.GoVersionInstalled(versionNum)
 	if err != nil {
 		return err
 	}

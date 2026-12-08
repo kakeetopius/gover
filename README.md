@@ -18,6 +18,8 @@ go install .
 gover update # update to the latest stable go version.
 gover update --unstable # allow updating to an unstable version if it is the latest.
 
+gover check # check for go versions higher than the current go version without installing.
+
 # switch to a specific go version. If the version is not found offline, it is downloaded (if it is available online).
 gover switch go1.26.9
 gover switch 1.24.0

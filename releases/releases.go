@@ -74,14 +74,6 @@ func Get(ctx context.Context, includeAll bool) (GoReleases, error) {
 	return releases, nil
 }
 
-func (r GoReleases) First() *GoRelease {
-	if len(r) > 0 {
-		return &r[0]
-	}
-
-	return nil
-}
-
 func (r GoReleases) VersionsSlice() []string {
 	versions := make([]string, 0, len(r))
 
@@ -116,14 +108,6 @@ func FilterVersion(version string) ReleasesFilterFunc {
 	return func(r GoRelease) bool {
 		return r.Version == version
 	}
-}
-
-func (r *GoRelease) FirstFile() *GoReleaseFile {
-	if len(r.Files) > 0 {
-		return &r.Files[0]
-	}
-
-	return nil
 }
 
 func (r *GoRelease) Filter(f ReleaseFilesFilterFunc) *GoRelease {
@@ -293,15 +277,15 @@ func (f *GoReleaseFile) ExtractTo(dstDir string) error {
 			}
 
 			err = func() error {
-				out, err := os.OpenFile(dst, os.O_CREATE|os.O_RDWR|os.O_TRUNC, os.FileMode(perm))
-				if err != nil {
-					return err
+				out, ferr := os.OpenFile(dst, os.O_CREATE|os.O_RDWR|os.O_TRUNC, os.FileMode(perm))
+				if ferr != nil {
+					return ferr
 				}
 				defer out.Close()
 
-				_, err = io.Copy(out, tarReader)
-				if err != nil {
-					return err
+				_, ferr = io.Copy(out, tarReader)
+				if ferr != nil {
+					return ferr
 				}
 
 				return nil
@@ -352,21 +336,21 @@ func (f *GoReleaseFile) extractFromZip(dstDir string) error {
 			}
 
 			err = func() error {
-				out, err := os.OpenFile(dst, os.O_CREATE|os.O_RDWR|os.O_TRUNC, os.FileMode(perm))
-				if err != nil {
-					return err
+				out, ferr := os.OpenFile(dst, os.O_CREATE|os.O_RDWR|os.O_TRUNC, os.FileMode(perm))
+				if ferr != nil {
+					return ferr
 				}
 				defer out.Close()
 
-				zFile, err := f.Open()
-				if err != nil {
-					return err
+				zFile, ferr := f.Open()
+				if ferr != nil {
+					return ferr
 				}
 				defer zFile.Close()
 
-				_, err = io.Copy(out, zFile)
-				if err != nil {
-					return err
+				_, ferr = io.Copy(out, zFile)
+				if ferr != nil {
+					return ferr
 				}
 
 				return nil

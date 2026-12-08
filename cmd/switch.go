@@ -14,7 +14,7 @@ import (
 func SwitchCommand() *cobra.Command {
 	switchCommand := &cobra.Command{
 		Use:          "switch version",
-		Short:        "Switch to a specific go version.",
+		Short:        "Switch to a specific go version",
 		SilenceUsage: true,
 		Args:         cobra.ExactArgs(1),
 		RunE:         runSwitch,
@@ -24,7 +24,7 @@ func SwitchCommand() *cobra.Command {
 }
 
 func runSwitch(cmd *cobra.Command, args []string) error {
-	currentVersion, err := util.GetCurrentGoVersion()
+	currentVersion, err := util.CurrentGoVersion()
 	if err != nil && !errors.Is(err, util.ErrCouldNotGetVersion) && !errors.Is(err, util.ErrGoNotInstalled) {
 		return err
 	}
@@ -42,15 +42,15 @@ func runSwitch(cmd *cobra.Command, args []string) error {
 		return nil
 	}
 
-	binDir, err := util.GetDefaultBinDirectory()
+	binDir, err := util.DefaultBinDirectory()
 	if err != nil {
 		return err
 	}
-	installDir, err := util.GetInstallDirectory()
+	installDir, err := util.InstallDirectory()
 	if err != nil {
 		return err
 	}
-	alreadyInstalled, err := util.CheckIfGoVersionIsInstalled(wantedVersionNum)
+	alreadyInstalled, err := util.GoVersionInstalled(wantedVersionNum)
 	if err != nil {
 		return err
 	}
@@ -67,7 +67,7 @@ func runSwitch(cmd *cobra.Command, args []string) error {
 
 	fmt.Printf("go version %v not found offline\n", wantedVersionNum)
 
-	fmt.Println("Getting go versions...")
+	fmt.Println("Getting all go versions...")
 	allReleases, err := releases.Get(context.Background(), true)
 	if err != nil {
 		return err
@@ -75,22 +75,23 @@ func runSwitch(cmd *cobra.Command, args []string) error {
 
 	goos, goarch := util.OsAndArch()
 
-	release := allReleases.
-		Filter(releases.FilterVersion(wantedVersion)).
-		First()
+	allReleases = allReleases.
+		Filter(releases.FilterVersion(wantedVersion))
 
-	if release == nil {
+	if len(allReleases) == 0 {
 		return fmt.Errorf("could not find go version %v for %v/%v", wantedVersionNum, goos, goarch)
 	}
+	latestRelease := allReleases[0]
 
-	releaseArchive := release.
+	releaseFiles := latestRelease.
 		Filter(releases.FilterOS(goos)).
 		Filter(releases.FilterArch(goarch)).
-		Filter(releases.FilterFileKind("archive")).
-		FirstFile()
-	if releaseArchive == nil {
+		Filter(releases.FilterFileKind("archive"))
+
+	if len(releaseFiles.Files) == 0 {
 		return fmt.Errorf("could not find go version %v for %v/%v", wantedVersionNum, goos, goarch)
 	}
+	releaseArchive := releaseFiles.Files[0]
 
 	fmt.Printf("go version %v found online\n", wantedVersionNum)
 

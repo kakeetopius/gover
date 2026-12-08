@@ -11,7 +11,7 @@ import (
 func PurgeCommand() *cobra.Command {
 	purgeCommand := &cobra.Command{
 		Use:          "purge version",
-		Short:        "Remove a particular go version.",
+		Short:        "Remove a particular go version",
 		SilenceUsage: true,
 		RunE:         runPurge,
 	}
@@ -29,7 +29,7 @@ func runPurge(cmd *cobra.Command, args []string) error {
 
 	toPurge := args
 	if purgeAll {
-		toPurge, err = util.GetInstalledVersions()
+		toPurge, err = util.InstalledVersions()
 		if err != nil {
 			return err
 		}
@@ -50,7 +50,7 @@ func runPurge(cmd *cobra.Command, args []string) error {
 			continue
 		}
 
-		isInstalled, err := util.CheckIfGoVersionIsInstalled(versionNum)
+		isInstalled, err := util.GoVersionInstalled(versionNum)
 		if err != nil {
 			return fmt.Errorf("could not purge go version %v: %w", versionNum, err)
 		}

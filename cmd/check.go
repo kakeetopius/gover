@@ -23,13 +23,14 @@ func CheckCommand() *cobra.Command {
 }
 
 func runCheck(cmd *cobra.Command, args []string) error {
-	fmt.Println("Getting go versions...")
+	fmt.Println("Getting all go versions...")
+
 	allReleases, err := releases.Get(context.Background(), true)
 	if err != nil {
 		return err
 	}
 
-	currentVersion, err := util.GetCurrentGoVersion()
+	currentVersion, err := util.CurrentGoVersion()
 	if err != nil && !errors.Is(err, util.ErrCouldNotGetVersion) && !errors.Is(err, util.ErrGoNotInstalled) {
 		return err
 	}
@@ -43,7 +44,7 @@ func runCheck(cmd *cobra.Command, args []string) error {
 	}
 
 	if len(versionsHigherThanCurrent) == 0 {
-		fmt.Printf("Already at the latest go version: '%s'\n", currentVersion)
+		fmt.Printf("Already at the latest go version: %s\n", currentVersion)
 		return nil
 	}
 
@@ -51,7 +52,7 @@ func runCheck(cmd *cobra.Command, args []string) error {
 		fmt.Println("No go installation found")
 		fmt.Println("Possible go versions to install: ")
 	} else {
-		fmt.Printf("\nCurrent go version is %s\n", currentVersion)
+		fmt.Printf("Current go version is %s\n", currentVersion)
 		fmt.Println("Go versions higher than the current: ")
 	}
 
@@ -60,7 +61,7 @@ func runCheck(cmd *cobra.Command, args []string) error {
 		if !goVersion.Stable {
 			ver = fmt.Sprintf("%s (unstable)", goVersion.Version)
 		}
-		if installed, err := util.CheckIfGoVersionIsInstalled(ver); err == nil && installed {
+		if installed, err := util.GoVersionInstalled(ver); err == nil && installed {
 			ver = fmt.Sprintf("%s -> available offline", goVersion.Version)
 		}
 		fmt.Println(ver)

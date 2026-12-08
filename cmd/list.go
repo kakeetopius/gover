@@ -14,7 +14,7 @@ import (
 func ListCommand() *cobra.Command {
 	listCommand := &cobra.Command{
 		Use:          "list",
-		Short:        "List available go versions. By default it lists only versions available offline.",
+		Short:        "List available go versions. By default it lists only versions available offline",
 		SilenceUsage: true,
 		RunE:         runList,
 	}
@@ -35,14 +35,14 @@ func runList(cmd *cobra.Command, args []string) error {
 	if all {
 		heading = "All Go Versions"
 		fmt.Println("Getting all go versions...")
-		releases, err := releases.Get(context.Background(), true)
-		if err != nil {
-			return err
+		releases, ierr := releases.Get(context.Background(), true)
+		if ierr != nil {
+			return ierr
 		}
 		versions = releases.VersionsSlice()
 	} else {
 		heading = "Go Versions Installed by gover"
-		versions, err = util.GetInstalledVersions()
+		versions, err = util.InstalledVersions()
 		if err != nil && !errors.Is(err, os.ErrNotExist) {
 			return err
 		}
