@@ -10,7 +10,6 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
-	"regexp"
 	"runtime"
 	"slices"
 	"strings"
@@ -45,16 +44,12 @@ func CurrentGoVersion() (string, error) {
 	if err != nil {
 		return "", ErrCouldNotGetVersion
 	}
-	re, err := regexp.Compile(`go version (go\d+\.\d+(?:\.\d+)?)`)
-	if err != nil {
-		return "", err
+	// expected: go version go1.26.0 linux/amd64
+	outputParts := strings.Split(out.String(), " ")
+	if len(outputParts) != 4 {
+		return "", ErrCouldNotGetVersion
 	}
-
-	matches := re.FindStringSubmatch(out.String())
-	if len(matches) > 1 {
-		return matches[1], nil
-	}
-	return "", ErrCouldNotGetVersion
+	return outputParts[2], nil
 }
 
 // InstallDirectory returns the directory to install go versions in.

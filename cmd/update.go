@@ -32,7 +32,7 @@ func runUpdate(cmd *cobra.Command, args []string) error {
 	}
 
 	fmt.Println("Getting latest go versions...")
-	allReleases, err := releases.Get(context.Background(), false)
+	allReleases, err := releases.Get(context.Background(), allowUnstable) // if allowUnstable is true, then all releases should be fetched otherwise the unstable releases won't  be returned
 	if err != nil {
 		return err
 	}
@@ -52,7 +52,7 @@ func runUpdate(cmd *cobra.Command, args []string) error {
 		return err
 	}
 
-	if version.Compare(currentVersion, latestRelease.Version) >= 0 {
+	if version.Compare(currentVersion, latestRelease.Version) == 0 {
 		fmt.Println("Already at the latest go version. Nothing to update.")
 		return nil
 	}
@@ -68,7 +68,10 @@ func runUpdate(cmd *cobra.Command, args []string) error {
 	releaseFile := latestReleaseFiles.Files[0]
 	versionNum := releaseFile.VersionNum()
 
-	fmt.Printf("latest go version is %v\n", versionNum)
+	fmt.Printf("Latest go version is %v\n", versionNum)
+	if !latestRelease.Stable {
+		fmt.Printf("Note: go version %v is unstable\n", latestRelease.Version)
+	}
 
 	binDir, err := util.DefaultBinDirectory()
 	if err != nil {
